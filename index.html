@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ciclope Te Informa</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f; --surface: #111118; --surface2: #1a1a24;
+  --border: #2a2a3a; --accent: #ff4c00; --accent2: #ffb800;
+  --text: #e8e8f0; --muted: #6b6b80; --success: #00e5a0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+header { padding: 28px 40px 20px; display: flex; align-items: center; gap: 18px; border-bottom: 1px solid var(--border); }
+.eye-logo { width: 52px; height: 52px; flex-shrink: 0; }
+.eye-pupil { animation: scan 3s ease-in-out infinite; }
+@keyframes scan { 0%,100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
+.brand h1 { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 3px; color: #fff; line-height: 1; }
+.brand span { font-size: 0.7rem; letter-spacing: 4px; color: var(--accent); font-weight: 500; text-transform: uppercase; font-family: 'DM Mono', monospace; }
+.week-badge { margin-left: auto; background: var(--surface2); border: 1px solid var(--border); padding: 8px 18px; border-radius: 4px; font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--accent2); letter-spacing: 2px; }
+main { max-width: 1100px; margin: 0 auto; padding: 40px 40px 80px; }
+.upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 32px; }
+.upload-card { background: var(--surface); border: 2px dashed var(--border); border-radius: 12px; padding: 28px; transition: all 0.2s; }
+.upload-card.loaded { border-color: var(--success); border-style: solid; }
+.upload-num { font-family: 'Bebas Neue', sans-serif; font-size: 3rem; color: var(--border); line-height: 1; margin-bottom: 8px; transition: color 0.2s; }
+.upload-card.loaded .upload-num { color: var(--success); }
+.upload-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 4px; }
+.upload-sub { font-size: 0.75rem; color: var(--muted); margin-bottom: 14px; }
+.upload-filename { margin-top: 10px; font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--success); min-height: 16px; }
+input[type="file"] { display: block; width: 100%; padding: 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.8rem; cursor: pointer; }
+input[type="file"]::-webkit-file-upload-button { background: var(--accent); color: white; border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; margin-right: 10px; }
+.controls-row { display: flex; gap: 16px; margin-bottom: 32px; align-items: flex-end; flex-wrap: wrap; }
+.field-group { display: flex; flex-direction: column; gap: 6px; }
+.field-group label { font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; }
+.field-group input[type="email"] { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px 16px; border-radius: 6px; font-size: 0.9rem; outline: none; width: 280px; }
+.btn { padding: 11px 28px; border: none; border-radius: 6px; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:disabled { background: #333; color: var(--muted); cursor: not-allowed; }
+.btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.btn-success { background: var(--success); color: #000; font-weight: 700; }
+.btn-success:disabled { background: #333; color: var(--muted); cursor: not-allowed; }
+.status-bar { display: none; align-items: center; gap: 12px; padding: 12px 18px; background: var(--surface2); border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; margin-bottom: 28px; font-size: 0.85rem; color: var(--muted); }
+.status-bar.show { display: flex; }
+.spinner { width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+#results { display: none; }
+.section-label { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 3px; color: var(--accent); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.summary-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 32px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px 18px; }
+.stat-card .lbl { font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 8px; }
+.stat-card .val { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; line-height: 1; color: var(--accent2); }
+.stat-card .sub { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 32px; }
+table { width: 100%; border-collapse: collapse; }
+th { background: var(--surface2); padding: 12px 16px; text-align: left; font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); font-family: 'DM Mono', monospace; border-bottom: 1px solid var(--border); }
+td { padding: 12px 16px; font-size: 0.85rem; border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: none; }
+.rbadge { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; font-family: 'DM Mono', monospace; font-size: 0.75rem; background: var(--surface2); color: var(--muted); }
+.r1 { background: #ff4c00 !important; color: #fff !important; }
+.r2 { background: #ff7a33 !important; color: #fff !important; }
+.r3 { background: #ff9966 !important; color: #000 !important; }
+.barcell { display: flex; align-items: center; gap: 10px; }
+.bar { height: 6px; border-radius: 3px; background: var(--accent); min-width: 4px; }
+.barblue { height: 6px; border-radius: 3px; background: #4c9fff; min-width: 4px; }
+.mono { font-family: 'DM Mono', monospace; font-size: 0.82rem; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 0.7rem; font-family: 'DM Mono', monospace; background: rgba(255,184,0,0.12); color: var(--accent2); border: 1px solid rgba(255,184,0,0.2); }
+.email-preview { background: #fff; border-radius: 12px; overflow: hidden; margin-bottom: 32px; border: 1px solid var(--border); }
+.email-hdr { background: #f5f5f8; padding: 16px 24px; border-bottom: 1px solid #e0e0e8; font-size: 0.8rem; color: #666; font-family: 'DM Mono', monospace; }
+.email-hdr strong { color: #1a1a2e; }
+.action-row { display: flex; gap: 14px; flex-wrap: wrap; }
+
+  @media print {
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="eye-logo">
+    <svg viewBox="0 0 52 52" fill="none" width="52" height="52">
+      <ellipse cx="26" cy="26" rx="24" ry="14" stroke="#ff4c00" stroke-width="2.5"/>
+      <circle class="eye-pupil" cx="26" cy="26" r="9" fill="#ff4c00" opacity="0.15"/>
+      <circle class="eye-pupil" cx="26" cy="26" r="6" fill="#ff4c00" opacity="0.4"/>
+      <circle class="eye-pupil" cx="26" cy="26" r="3" fill="#ff4c00"/>
+    </svg>
+  </div>
+  <div class="brand">
+    <h1>CÍCLOPE</h1>
+    <span>te informa</span>
+  </div>
+  <div class="week-badge" id="weekBadge">SEMANA --</div>
+</header>
+<main>
+  <div class="upload-grid">
+    <div class="upload-card" id="card1">
+      <div class="upload-num" id="num1">01</div>
+      <div class="upload-title">CSV · Cajas Perdidas</div>
+      <div class="upload-sub">Machine Name · Cajas Perdidas · % de Pérdida</div>
+      <input type="file" id="file1" accept=".csv" onchange="document.getElementById('card1').style.cssText+='border-color:#00e5a0!important;border-style:solid!important;background:rgba(0,229,160,0.06)!important;';document.getElementById('num1').style.color='#00e5a0';">
+      <div class="upload-filename" id="fn1"></div>
+    </div>
+    <div class="upload-card" id="card2">
+      <div class="upload-num" id="num2">02</div>
+      <div class="upload-title">CSV · Horímetro de Paro</div>
+      <div class="upload-sub">Llenadora · Horímetro · Razón · Total Horas Paro</div>
+      <input type="file" id="file2" accept=".csv" onchange="document.getElementById('card2').style.cssText+='border-color:#00e5a0!important;border-style:solid!important;background:rgba(0,229,160,0.06)!important;';document.getElementById('num2').style.color='#00e5a0';">
+      <div class="upload-filename" id="fn2"></div>
+    </div>
+  </div>
+  <div class="controls-row">
+    <div class="field-group">
+      <label>Correo del Director</label>
+      <input type="email" id="directorEmail" value="eduardo.bastida@tec.mx">
+    </div>
+    <button class="btn btn-primary" id="btnAnalyze" disabled>Analizar con Cíclope</button>
+  </div>
+  <div class="status-bar" id="statusBar">
+    <div class="spinner"></div>
+    <span id="statusText">Procesando...</span>
+  </div>
+  <div id="results">
+    <div class="section-label">Top 10 Llenadoras · Mayor Pérdida</div>
+    <div class="summary-grid" id="summaryCards"></div>
+    <div class="table-wrap"><table id="table1"></table></div>
+    <div class="section-label">Ranking Horímetro · Top 10 Llenadoras</div>
+    <div class="table-wrap"><table id="table2"></table></div>
+    <div class="section-label">Gráficas de Resultados</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:32px">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px">
+        <canvas id="chartCajas" style="width:100%"></canvas>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px">
+        <canvas id="chartHoras" style="width:100%"></canvas>
+      </div>
+    </div>
+
+    <div class="section-label">Vista Previa · Correo al Director</div>
+    <div class="email-preview">
+      <div class="email-hdr">
+        <strong>Para:</strong> <span id="emailTo">-</span> &nbsp;|&nbsp;
+        <strong>Asunto:</strong> <span id="emailSubject">-</span>
+      </div>
+      <iframe id="emailFrame" style="width:100%;min-height:520px;border:none;" sandbox="allow-same-origin"></iframe>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-success" id="btnSend">Enviar Correo al Director</button>
+      <button class="btn btn-secondary" id="btnCopy">Copiar HTML</button>
+    </div>
+  </div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+var csvCajas = null;
+var csvHorimetro = null;
+var top10Cajas = [];
+var top10Hora = [];
+var emailHTML = '';
+var emailSubjectStr = '';
+var weekLabel = '';
+
+emailjs.init('TCgzCi_zQTEb7uXwd');
+
+document.getElementById('file1').addEventListener('change', function() {
+  var file = this.files[0];
+  if (!file) return;
+  Papa.parse(file, {
+    header: true,
+    skipEmptyLines: true,
+    complete: function(res) {
+      csvCajas = res.data;
+      document.getElementById('fn1').textContent = 'Cargado: ' + file.name;
+      document.getElementById('card1').classList.add('loaded');
+      document.getElementById('num1').textContent = '01';
+      checkReady();
+    }
+  });
+});
+
+document.getElementById('file2').addEventListener('change', function() {
+  var file = this.files[0];
+  if (!file) return;
+  Papa.parse(file, {
+    header: true,
+    skipEmptyLines: true,
+    complete: function(res) {
+      csvHorimetro = res.data;
+      document.getElementById('fn2').textContent = 'Cargado: ' + file.name;
+      document.getElementById('card2').classList.add('loaded');
+      document.getElementById('num2').textContent = '02';
+      checkReady();
+    }
+  });
+});
+
+function checkReady() {
+  document.getElementById('btnAnalyze').disabled = !(csvCajas && csvHorimetro);
+}
+
+document.getElementById('btnAnalyze').addEventListener('click', runAnalysis);
+document.getElementById('btnSend').addEventListener('click', sendEmail);
+document.getElementById('btnCopy').addEventListener('click', copyEmail);
+
+function fmt(n, dec) {
+  dec = dec !== undefined ? dec : 0;
+  if (n === null || n === undefined || isNaN(n)) return '-';
+  return Number(n).toLocaleString('es-MX', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+
+function fmtPct(n) {
+  return (n * 100).toFixed(1) + '%';
+}
+
+function setStatus(msg) {
+  document.getElementById('statusBar').classList.add('show');
+  document.getElementById('statusText').textContent = msg;
+}
+
+function hideStatus() {
+  document.getElementById('statusBar').classList.remove('show');
+}
+
+async function runAnalysis() {
+  setStatus('Analizando CSV de cajas...');
+
+  var firstRow = csvCajas[0] || {};
+  weekLabel = (firstRow['Weeks in Calendar DateTime'] || '-').trim();
+  document.getElementById('weekBadge').textContent = 'SEMANA ' + weekLabel;
+
+  var cajas = [];
+  for (var i = 0; i < csvCajas.length; i++) {
+    var r = csvCajas[i];
+    var machine = (r['Machine Name'] || '').trim();
+    var pct = parseFloat(r['% de Perdida']) || 0;
+    if (machine && pct > 0) {
+      cajas.push({
+        machine: machine,
+        plant: (r['Plant'] || '').trim(),
+        esperadas: parseFloat(r['Cajas Esperadas']) || 0,
+        reales: parseFloat(r['Cajas Reales']) || 0,
+        perdidas: parseFloat(r['Cajas Perdidas contra esperadas']) || 0,
+        pctPerdida: pct,
+        desempeno: parseFloat(r['Desempeno']) || 0
+      });
+    }
+  }
+
+  cajas.sort(function(a, b) { return b.pctPerdida - a.pctPerdida; });
+  top10Cajas = cajas.slice(0, 10);
+
+  var top10Names = {};
+  for (var j = 0; j < top10Cajas.length; j++) {
+    top10Names[top10Cajas[j].machine] = true;
+  }
+
+  var horaMap = {};
+  for (var k = 0; k < csvHorimetro.length; k++) {
+    var row = csvHorimetro[k];
+    var ll = (row['Llenadora'] || '').trim();
+    if (!top10Names[ll]) continue;
+    if (!horaMap[ll]) horaMap[ll] = { totalHoras: 0, razones: {} };
+    var h = parseFloat(row['Total de Horas de Paro']) || 0;
+    horaMap[ll].totalHoras += h;
+    var raz = (row['Razon'] || '').trim() || 'N/A';
+    if (raz !== 'N/A') {
+      horaMap[ll].razones[raz] = (horaMap[ll].razones[raz] || 0) + h;
+    }
+  }
+
+  top10Hora = [];
+  for (var m = 0; m < top10Cajas.length; m++) {
+    var c = top10Cajas[m];
+    var hdata = horaMap[c.machine] || { totalHoras: 0, razones: {} };
+    var razEntries = [];
+    for (var raz2 in hdata.razones) {
+      razEntries.push([raz2, hdata.razones[raz2]]);
+    }
+    razEntries.sort(function(a, b) { return b[1] - a[1]; });
+    var topRaz = razEntries.slice(0, 3).map(function(r) { return r[0]; }).join('|||') || '-';
+    top10Hora.push({
+      machine: c.machine,
+      plant: c.plant,
+      perdidas: c.perdidas,
+      pctPerdida: c.pctPerdida,
+      desempeno: c.desempeno,
+      totalHoras: hdata.totalHoras,
+      topRazon: topRaz
+    });
+  }
+  top10Hora.sort(function(a, b) { return b.totalHoras - a.totalHoras; });
+
+  // PARETO
+  var paretoMap = {};
+  for (var pi = 0; pi < csvHorimetro.length; pi++) {
+    var pr = csvHorimetro[pi];
+    var raz = (pr['Razon'] || '').trim();
+    if (!raz || raz === 'N/A') continue;
+    var hrs = parseFloat(pr['Total de Horas de Paro']) || 0;
+    paretoMap[raz] = (paretoMap[raz] || 0) + hrs;
+  }
+  var paretoData = [];
+  for (var pk in paretoMap) paretoData.push({ razon: pk, horas: paretoMap[pk] });
+  paretoData.sort(function(a,b){ return b.horas - a.horas; });
+  var paretoTotal = paretoData.reduce(function(s,r){ return s + r.horas; }, 0);
+  var paretoAcum = 0;
+  for (var pj = 0; pj < paretoData.length; pj++) {
+    paretoAcum += paretoData[pj].horas;
+    paretoData[pj].pct = paretoAcum / paretoTotal;
+  }
+  window.paretoData = paretoData;
+
+  renderResults();
+  setStatus('Redactando correo con IA...');
+  await generateEmail();
+  hideStatus();
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+}
+
+function renderResults() {
+  var totalPerdidas = 0;
+  var totalHoras = 0;
+  for (var i = 0; i < top10Cajas.length; i++) totalPerdidas += top10Cajas[i].perdidas;
+  for (var j = 0; j < top10Hora.length; j++) totalHoras += top10Hora[j].totalHoras;
+
+  var peorPct = top10Cajas[0] ? fmtPct(top10Cajas[0].pctPerdida) : '-';
+  var peorMachine = top10Cajas[0] ? top10Cajas[0].machine.split('-').pop() : '-';
+
+  document.getElementById('summaryCards').innerHTML =
+    '<div class="stat-card"><div class="lbl">Semana</div><div class="val">' + weekLabel + '</div><div class="sub">Período analizado</div></div>' +
+    '<div class="stat-card"><div class="lbl">Cajas Perdidas Top 10</div><div class="val">' + fmt(totalPerdidas) + '</div><div class="sub">vs cajas esperadas</div></div>' +
+    '<div class="stat-card"><div class="lbl">Horas Paro Top 10</div><div class="val">' + fmt(totalHoras, 1) + '</div><div class="sub">hrs acumuladas</div></div>' +
+    '<div class="stat-card"><div class="lbl">Peor Pérdida</div><div class="val">' + peorPct + '</div><div class="sub">' + peorMachine + '</div></div>';
+
+  var maxP = 0;
+  for (var a = 0; a < top10Cajas.length; a++) if (top10Cajas[a].perdidas > maxP) maxP = top10Cajas[a].perdidas;
+
+  var t1 = '<thead><tr><th>#</th><th>Llenadora</th><th>Planta</th><th>Cajas Perdidas</th><th>% Pérdida</th><th>Desempeño</th></tr></thead><tbody>';
+  for (var b = 0; b < top10Cajas.length; b++) {
+    var r = top10Cajas[b];
+    var bw = Math.round((r.perdidas / maxP) * 120);
+    var col = r.pctPerdida > 0.4 ? '#ff2d55' : r.pctPerdida > 0.25 ? '#ffb800' : '#e8e8f0';
+    var cls = b === 0 ? 'r1' : b === 1 ? 'r2' : b === 2 ? 'r3' : '';
+    t1 += '<tr><td><span class="rbadge ' + cls + '">' + (b+1) + '</span></td>' +
+      '<td class="mono">' + r.machine + '</td>' +
+      '<td><span class="tag">' + r.plant + '</span></td>' +
+      '<td><div class="barcell"><div class="bar" style="width:' + bw + 'px"></div><span class="mono">' + fmt(r.perdidas) + '</span></div></td>' +
+      '<td class="mono" style="color:' + col + '">' + fmtPct(r.pctPerdida) + '</td>' +
+      '<td class="mono">' + (r.desempeno * 100).toFixed(1) + '%</td></tr>';
+  }
+  t1 += '</tbody>';
+  document.getElementById('table1').innerHTML = t1;
+
+  var maxH = 0;
+  for (var c = 0; c < top10Hora.length; c++) if (top10Hora[c].totalHoras > maxH) maxH = top10Hora[c].totalHoras;
+
+  var t2 = '<thead><tr><th>#</th><th>Llenadora</th><th>Planta</th><th>Total Hrs Paro</th><th>Razón Principal</th><th>% Pérdida</th></tr></thead><tbody>';
+  for (var d = 0; d < top10Hora.length; d++) {
+    var rh = top10Hora[d];
+    var bwh = Math.round((rh.totalHoras / maxH) * 120);
+    var colh = rh.pctPerdida > 0.4 ? '#ff2d55' : '#e8e8f0';
+    var clsh = d === 0 ? 'r1' : d === 1 ? 'r2' : d === 2 ? 'r3' : '';
+    t2 += '<tr><td><span class="rbadge ' + clsh + '">' + (d+1) + '</span></td>' +
+      '<td class="mono">' + rh.machine + '</td>' +
+      '<td><span class="tag">' + rh.plant + '</span></td>' +
+      '<td><div class="barcell"><div class="barblue" style="width:' + bwh + 'px"></div><span class="mono">' + fmt(rh.totalHoras, 1) + ' hrs</span></div></td>' +
+      '<td style="font-size:0.78rem;max-width:220px;line-height:1.6">' + rh.topRazon.split('|||').map(function(r,i){ return (i+1) + '. ' + r; }).join('<br>') + '</td>' +
+      '<td class="mono" style="color:' + colh + '">' + fmtPct(rh.pctPerdida) + '</td></tr>';
+  }
+  t2 += '</tbody>';
+  document.getElementById('table2').innerHTML = t2;
+  renderAppCharts();
+}
+
+function renderAppCharts() {
+  var labels = top10Hora.map(function(r) { var p = r.machine.split('-'); return p.slice(-3).join('-'); });
+
+  // Chart 1: Cajas perdidas
+  var c1 = document.getElementById('chartCajas');
+  var maxW = c1.parentElement.clientWidth - 32;
+  var rowH = 28; var padL = 80; var padR = 60; var padTop = 30;
+  c1.width = maxW; c1.height = padTop + labels.length * rowH + 10;
+  var ctx1 = c1.getContext('2d');
+  ctx1.fillStyle = '#111118'; ctx1.fillRect(0,0,c1.width,c1.height);
+  ctx1.fillStyle = '#ffb800'; ctx1.font = 'bold 12px Arial';
+  ctx1.fillText('Cajas Perdidas', padL, 18);
+  var vals1 = top10Hora.map(function(r){return r.perdidas;});
+  var max1 = Math.max.apply(null,vals1)||1;
+  for (var i=0;i<labels.length;i++){
+    var y=padTop+i*rowH;
+    ctx1.fillStyle=i%2===0?'#1a1a24':'#111118'; ctx1.fillRect(0,y,c1.width,rowH);
+    ctx1.fillStyle='#6b6b80'; ctx1.font='10px Arial'; ctx1.fillText(labels[i],4,y+rowH/2+3);
+    ctx1.fillStyle='#2a2a3a'; ctx1.fillRect(padL,y+6,c1.width-padL-padR,rowH-12);
+    var bw=Math.round((vals1[i]/max1)*(c1.width-padL-padR));
+    ctx1.fillStyle=i<3?'#004B93':'#004B9399'; ctx1.fillRect(padL,y+6,bw,rowH-12);
+    ctx1.fillStyle='#e8e8f0'; ctx1.font='bold 10px Arial';
+    ctx1.fillText(Number(Math.round(vals1[i])).toLocaleString('es-MX'),padL+bw+4,y+rowH/2+3);
+  }
+
+  // Chart 2: Horas de paro
+  var c2 = document.getElementById('chartHoras');
+  c2.width = maxW; c2.height = padTop + labels.length * rowH + 10;
+  var ctx2 = c2.getContext('2d');
+  ctx2.fillStyle = '#111118'; ctx2.fillRect(0,0,c2.width,c2.height);
+  ctx2.fillStyle = '#ff4c00'; ctx2.font = 'bold 12px Arial';
+  ctx2.fillText('Horas de Paro', padL, 18);
+  var vals2 = top10Hora.map(function(r){return r.totalHoras;});
+  var max2 = Math.max.apply(null,vals2)||1;
+  for (var j=0;j<labels.length;j++){
+    var yy=padTop+j*rowH;
+    ctx2.fillStyle=j%2===0?'#1a1a24':'#111118'; ctx2.fillRect(0,yy,c2.width,rowH);
+    ctx2.fillStyle='#6b6b80'; ctx2.font='10px Arial'; ctx2.fillText(labels[j],4,yy+rowH/2+3);
+    ctx2.fillStyle='#2a2a3a'; ctx2.fillRect(padL,yy+6,c2.width-padL-padR,rowH-12);
+    var bww=Math.round((vals2[j]/max2)*(c2.width-padL-padR));
+    ctx2.fillStyle=j<3?'#FF0000':'#FF000099'; ctx2.fillRect(padL,yy+6,bww,rowH-12);
+    ctx2.fillStyle='#e8e8f0'; ctx2.font='bold 10px Arial';
+    ctx2.fillText(vals2[j].toFixed(1)+' hrs',padL+bww+4,yy+rowH/2+3);
+  }
+}
+
+async function generateEmail() {
+  var email = document.getElementById('directorEmail').value || 'director@empresa.com';
+  document.getElementById('emailTo').textContent = email;
+
+  var totalPerdidas = 0;
+  var totalHoras = 0;
+  for (var i = 0; i < top10Cajas.length; i++) totalPerdidas += top10Cajas[i].perdidas;
+  for (var j = 0; j < top10Hora.length; j++) totalHoras += top10Hora[j].totalHoras;
+
+  var summaryLines = [];
+  for (var k = 0; k < top10Hora.length; k++) {
+    var r = top10Hora[k];
+    summaryLines.push((k+1) + '. ' + r.machine + ' | Planta: ' + r.plant + ' | Cajas perdidas: ' + fmt(r.perdidas) + ' | % perdida: ' + fmtPct(r.pctPerdida) + ' | Hrs paro: ' + fmt(r.totalHoras, 1) + ' | Razon: ' + r.topRazon);
+  }
+  var summary = summaryLines.join('\n');
+
+
+  setStatus('Generando y subiendo graficas...');
+  var chartUrl = await uploadChartToCloudinary();
+  emailHTML = buildFallbackEmail(totalPerdidas, totalHoras, chartUrl);
+
+  var criticaCount = top10Hora.filter(function(r){ return r.pctPerdida > 0.4; }).length;
+
+  // Plant summary
+  var plantMap = {};
+  for (var pi = 0; pi < top10Hora.length; pi++) {
+    var pr = top10Hora[pi];
+    var planta = pr.plant || 'N/A';
+    if (!plantMap[planta]) plantMap[planta] = { count: 0, perdidas: 0, horas: 0 };
+    plantMap[planta].count++;
+    plantMap[planta].perdidas += pr.perdidas;
+    plantMap[planta].horas += pr.totalHoras;
+  }
+  var plantRows = [];
+  for (var pk in plantMap) plantRows.push({ planta: pk, count: plantMap[pk].count, perdidas: plantMap[pk].perdidas, horas: plantMap[pk].horas });
+  plantRows.sort(function(a,b){ return b.horas - a.horas; });
+  window.plantRows = plantRows;
+  var totalCajasSub = top10Hora.reduce(function(s,r){ return s + r.perdidas; }, 0);
+  emailSubjectStr = '⚠️ Semana ' + weekLabel + ' · ' + criticaCount + ' llenadora' + (criticaCount !== 1 ? 's' : '') + ' crítica' + (criticaCount !== 1 ? 's' : '') + ' · ' + fmt(totalCajasSub) + ' cajas perdidas';
+  document.getElementById('emailSubject').textContent = emailSubjectStr;
+  document.getElementById('emailFrame').srcdoc = '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><bo' + 'dy>' + emailHTML + '</bo' + 'dy></ht' + 'ml>';
+}
+
+
+function generateAllCharts() {
+  var labels = top10Hora.map(function(r) { var p = r.machine.split('-'); return p.slice(-3).join('-'); });
+  var canvas = document.createElement('canvas');
+  var W = 500;
+  var rowH = 24;
+  var padL = 90;
+  var padR = 50;
+  var padTop = 30;
+  var sections = [
+    { title: 'Cajas Perdidas', values: top10Hora.map(function(r){return r.perdidas;}), color: '#004B93', unit: 'cajas' },
+    { title: 'Horas de Paro', values: top10Hora.map(function(r){return r.totalHoras;}), color: '#FF0000', unit: 'hrs' }
+  ];
+  var sectionH = padTop + labels.length * rowH + 20;
+  canvas.width = W;
+  canvas.height = sectionH * 2;
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, canvas.height);
+
+  for (var s = 0; s < sections.length; s++) {
+    var sec = sections[s];
+    var offsetY = s * sectionH;
+    var maxVal = Math.max.apply(null, sec.values) || 1;
+    var barW = W - padL - padR;
+
+    // Section bg
+    ctx.fillStyle = s % 2 === 0 ? '#f8fafd' : '#ffffff';
+    ctx.fillRect(0, offsetY, W, sectionH);
+
+    // Section title
+    ctx.fillStyle = sec.color;
+    ctx.font = 'bold 12px Arial';
+    ctx.fillText(sec.title, padL, offsetY + 18);
+
+    // Divider
+    ctx.strokeStyle = '#e0e8f0';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, offsetY);
+    ctx.lineTo(W, offsetY);
+    ctx.stroke();
+
+    for (var i = 0; i < labels.length; i++) {
+      var y = offsetY + padTop + i * rowH;
+
+      // Label
+      ctx.fillStyle = '#1a1a2e';
+      ctx.font = '10px Arial';
+      ctx.fillText(labels[i], 4, y + rowH/2 + 3);
+
+      // Bar bg
+      ctx.fillStyle = '#e8f0fb';
+      ctx.fillRect(padL, y + 4, barW, rowH - 8);
+
+      // Bar
+      var bw = Math.round((sec.values[i] / maxVal) * barW);
+      ctx.fillStyle = i < 3 ? sec.color : sec.color + '99';
+      ctx.fillRect(padL, y + 4, bw, rowH - 8);
+
+      // Value
+      ctx.fillStyle = '#1a1a2e';
+      ctx.font = 'bold 9px Arial';
+      var val = sec.unit === '%' ? (sec.values[i]*100).toFixed(1)+'%' : sec.unit === 'hrs' ? sec.values[i].toFixed(1)+' hrs' : Number(Math.round(sec.values[i])).toLocaleString('es-MX');
+      ctx.fillText(val, padL + bw + 4, y + rowH/2 + 3);
+    }
+  }
+  return { chart1: canvas.toDataURL('image/jpeg', 0.4) };
+}
+
+
+async function uploadChartToCloudinary() {
+  try {
+    var labels = top10Hora.map(function(r) { var p = r.machine.split('-'); return p.slice(-3).join('-'); });
+    var canvas = document.createElement('canvas');
+    var W = 500;
+    var rowH = 26;
+    var padL = 120;
+    var padR = 60;
+    var padTop = 28;
+    var sections = [
+      { title: 'Cajas Perdidas', values: top10Hora.map(function(r){return r.perdidas;}), color: '#004B93', unit: 'cajas' },
+      { title: 'Horas de Paro', values: top10Hora.map(function(r){return r.totalHoras;}), color: '#FF0000', unit: 'hrs' },
+      { title: '% de Perdida', values: top10Hora.map(function(r){return r.pctPerdida;}), color: '#1a1a2e', unit: '%' }
+    ];
+    var sectionH = padTop + labels.length * rowH + 16;
+    canvas.width = W;
+    canvas.height = sectionH * 3;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, canvas.height);
+
+    for (var s = 0; s < sections.length; s++) {
+      var sec = sections[s];
+      var offsetY = s * sectionH;
+      var maxVal = Math.max.apply(null, sec.values) || 1;
+      var barAreaW = W - padL - padR;
+
+      ctx.fillStyle = s % 2 === 0 ? '#f8fafd' : '#f0f5ff';
+      ctx.fillRect(0, offsetY, W, sectionH);
+
+      ctx.strokeStyle = '#e0e8f0';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, offsetY);
+      ctx.lineTo(W, offsetY);
+      ctx.stroke();
+
+      ctx.fillStyle = sec.color;
+      ctx.font = 'bold 12px Arial';
+      ctx.fillText(sec.title, padL, offsetY + 18);
+
+      for (var i = 0; i < labels.length; i++) {
+        var y = offsetY + padTop + i * rowH;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.02)' : 'rgba(0,0,0,0)';
+        ctx.fillRect(0, y, W, rowH);
+        ctx.fillStyle = '#333333';
+        ctx.font = '10px Arial';
+        ctx.fillText(labels[i], 4, y + rowH/2 + 3);
+        ctx.fillStyle = '#e0e8f0';
+        ctx.fillRect(padL, y + 5, barAreaW, rowH - 10);
+        var bw = Math.round((sec.values[i] / maxVal) * barAreaW);
+        ctx.fillStyle = i < 3 ? sec.color : sec.color + '99';
+        ctx.fillRect(padL, y + 5, bw, rowH - 10);
+        ctx.fillStyle = '#1a1a2e';
+        ctx.font = 'bold 9px Arial';
+        var val = sec.unit === 'hrs' ? sec.values[i].toFixed(1)+' hrs' : sec.unit === '%' ? (sec.values[i]*100).toFixed(1)+'%' : Number(Math.round(sec.values[i])).toLocaleString('es-MX');
+        ctx.fillText(val, padL + bw + 4, y + rowH/2 + 3);
+      }
+    }
+
+    var base64 = canvas.toDataURL('image/jpeg', 0.7).split(',')[1];
+    var formData = new FormData();
+    formData.append('file', 'data:image/jpeg;base64,' + base64);
+    formData.append('upload_preset', 'ciclope_charts');
+    formData.append('cloud_name', 'dhrzikqzw');
+
+    var res = await fetch('https://api.cloudinary.com/v1_1/dhrzikqzw/image/upload', {
+      method: 'POST',
+      body: formData
+    });
+    var data = await res.json();
+    return data.secure_url || null;
+  } catch(e) {
+    console.error('Cloudinary error:', e);
+    return null;
+  }
+}
+
+
+async function uploadChartToCloudinary() {
+  try {
+    if (!window.paretoData) return null;
+    var pd2 = window.paretoData.slice(0, 15);
+    var pc = document.createElement('canvas');
+    var pW2 = 900; var pChartH = 400; var pPadB = 150; var pPadT = 40; var pPadL = 60; var pPadR = 40;
+    pc.width = pW2; pc.height = pChartH;
+    var pctx = pc.getContext('2d');
+    pctx.fillStyle = '#ffffff'; pctx.fillRect(0,0,pW2,pChartH);
+    var pPlotH = pChartH - pPadT - pPadB;
+    var pPlotW = pW2 - pPadL - pPadR;
+    var pMaxH = pd2[0] ? pd2[0].horas : 1;
+    var pbw = Math.floor(pPlotW / pd2.length) - 4;
+
+    // Grid lines
+    for (var gg=0;gg<=4;gg++){
+      var ggy=pPadT+(pPlotH/4)*gg;
+      pctx.strokeStyle='#e0e8f0'; pctx.lineWidth=1;
+      pctx.beginPath(); pctx.moveTo(pPadL,ggy); pctx.lineTo(pW2-pPadR,ggy); pctx.stroke();
+      pctx.fillStyle='#888'; pctx.font='11px Arial';
+      pctx.fillText((pMaxH*(1-gg/4)).toFixed(0),2,ggy+4);
+    }
+
+    // Bars
+    for (var bii=0;bii<pd2.length;bii++){
+      var pbx=pPadL+bii*(pPlotW/pd2.length)+2;
+      var pbh=Math.round((pd2[bii].horas/pMaxH)*pPlotH);
+      var pby=pPadT+pPlotH-pbh;
+      pctx.fillStyle=bii<3?'#004B93':'#004B9366';
+      pctx.fillRect(pbx,pby,pbw,pbh);
+      pctx.save();
+      pctx.translate(pbx+pbw/2,pPadT+pPlotH+10);
+      pctx.rotate(-Math.PI/4);
+      pctx.fillStyle='#333'; pctx.font='11px Arial';
+      var sr=pd2[bii].razon.length>24?pd2[bii].razon.slice(0,24)+'...':pd2[bii].razon;
+      pctx.fillText(sr,0,0);
+      pctx.restore();
+    }
+
+    // Pareto line
+    pctx.strokeStyle='#FF0000'; pctx.lineWidth=2.5; pctx.beginPath();
+    for (var lii=0;lii<pd2.length;lii++){
+      var plx=pPadL+lii*(pPlotW/pd2.length)+pbw/2+2;
+      var ply=pPadT+pPlotH-Math.round(pd2[lii].pct*pPlotH);
+      if(lii===0) pctx.moveTo(plx,ply); else pctx.lineTo(plx,ply);
+      pctx.fillStyle='#FF0000';
+      pctx.beginPath(); pctx.arc(plx,ply,4,0,Math.PI*2); pctx.fill();
+      pctx.fillStyle='#FF0000'; pctx.font='bold 10px Arial';
+      pctx.fillText((pd2[lii].pct*100).toFixed(0)+'%',plx-10,ply-8);
+    }
+    pctx.stroke();
+
+    // 80% line
+    var r80=pPadT+pPlotH-Math.round(0.8*pPlotH);
+    pctx.strokeStyle='#ffaa00'; pctx.lineWidth=1.5; pctx.setLineDash([6,4]);
+    pctx.beginPath(); pctx.moveTo(pPadL,r80); pctx.lineTo(pW2-pPadR,r80); pctx.stroke();
+    pctx.setLineDash([]);
+    pctx.fillStyle='#ffaa00'; pctx.font='bold 11px Arial';
+    pctx.fillText('80%',pW2-pPadR+4,r80+4);
+
+    // Title
+    pctx.fillStyle='#004B93'; pctx.font='bold 14px Arial';
+    pctx.fillText('Pareto de Razones de Paro - Todas las Llenadoras',pPadL,24);
+
+    var pb64=pc.toDataURL('image/jpeg',0.85).split(',')[1];
+    var pForm=new FormData();
+    pForm.append('file','data:image/jpeg;base64,'+pb64);
+    pForm.append('upload_preset','ciclope_charts');
+    var pRes=await fetch('https://api.cloudinary.com/v1_1/dhrzikqzw/image/upload',{method:'POST',body:pForm});
+    var pData=await pRes.json();
+    return pData.secure_url || null;
+  } catch(e) {
+    console.error('Cloudinary error:', e);
+    return null;
+  }
+}
+
+function buildFallbackEmail(totalPerdidas, totalHoras, paretoUrl) {
+  var rows = '';
+  for (var i = 0; i < top10Hora.length; i++) {
+    var r = top10Hora[i];
+    var isRed = r.pctPerdida > 0.4;
+    var isYellow = !isRed && r.pctPerdida > 0.2;
+    var rowBg = isRed ? '#fff0f0' : isYellow ? '#fffbf0' : (i % 2 === 0 ? '#f4f7fc' : '#ffffff');
+    var pctBg = isRed ? '#FF0000' : isYellow ? '#e67e00' : '#004B93';
+    var semaforoBg = isRed ? '#FF0000' : isYellow ? '#ffaa00' : '#00a651';
+    var reasons = r.topRazon.split('|||').map(function(rz, ri) {
+      return '<span style="display:block;font-size:11px;color:#555;line-height:1.7">' + (ri+1) + '. ' + rz + '</span>';
+    }).join('');
+    var medalBg = i === 0 ? '#FF0000' : i === 1 ? '#004B93' : i === 2 ? '#5b8dd9' : '#888888';
+    rows +=
+      '<tr style="background:' + rowBg + '">' +
+        '<td width="36" align="center" style="padding:10px 8px;border-bottom:1px solid #dde6f5">' +
+          '<table width="28" height="28" cellpadding="0" cellspacing="0" style="border-radius:50%;background:' + medalBg + '">' +
+            '<tr><td align="center" style="color:#ffffff;font-size:12px;font-weight:800;font-family:Arial">' + (i+1) + '</td></tr>' +
+          '</table>' +
+        '</td>' +
+        '<td style="padding:10px 12px;border-bottom:1px solid #dde6f5">' +
+          '<table cellpadding="0" cellspacing="0"><tr>' +
+            '<td style="background:#e8f0fb;color:#004B93;padding:3px 10px;font-size:11px;font-weight:700;font-family:Arial">' + r.plant + '</td>' +
+          '</tr></table>' +
+        '</td>' +
+        '<td style="padding:10px 12px;border-bottom:1px solid #dde6f5;font-family:monospace;font-size:12px;color:#1a1a2e;font-weight:600">' + r.machine + '</td>' +
+        '<td align="right" style="padding:10px 12px;border-bottom:1px solid #dde6f5;font-size:13px;font-weight:700;color:#1a1a2e;font-family:Arial">' + fmt(r.perdidas) + '</td>' +
+        '<td align="center" style="padding:10px 12px;border-bottom:1px solid #dde6f5">' +
+          '<table cellpadding="0" cellspacing="0" align="center"><tr>' +
+            '<td style="background:' + pctBg + ';color:#ffffff;padding:5px 12px;font-size:12px;font-weight:800;font-family:Arial">' + fmtPct(r.pctPerdida) + '</td>' +
+          '</tr></table>' +
+        '</td>' +
+        '<td align="right" style="padding:10px 12px;border-bottom:1px solid #dde6f5;font-size:13px;font-weight:700;color:#1a1a2e;font-family:Arial">' + fmt(r.totalHoras, 1) + ' hrs</td>' +
+        '<td style="padding:10px 12px;border-bottom:1px solid #dde6f5">' + reasons + '</td>' +
+      '</tr>';
+  }
+
+  return (
+    '<table width="820" cellpadding="0" cellspacing="0" style="font-family:Arial,sans-serif;background:#f0f4f9;margin:0 auto">' +
+    '<tr><td>' +
+
+    // HEADER - top accent bar
+    '<table width="100%" cellpadding="0" cellspacing="0">' +
+      '<tr>' +
+        '<td width="8" style="background:#FF0000;font-size:0">&nbsp;</td>' +
+        '<td style="background:#004B93;padding:32px 36px">' +
+          '<table width="100%" cellpadding="0" cellspacing="0">' +
+            '<tr>' +
+              '<td>' +
+                '<table cellpadding="0" cellspacing="0"><tr>' +
+                  '<td style="background:#FF0000;color:#ffffff;font-size:10px;font-weight:800;letter-spacing:3px;padding:5px 14px;font-family:Arial">REPORTE SEMANAL AUTOMATIZADO</td>' +
+                '</tr></table>' +
+                '<div style="color:#ffffff;font-size:30px;font-weight:900;letter-spacing:3px;margin-top:12px;line-height:1">CICLOPE TE INFORMA</div>' +
+                '<div style="color:#99bbdd;font-size:13px;margin-top:8px;letter-spacing:1px">Semana ' + weekLabel + '&nbsp;&nbsp;&#183;&nbsp;&nbsp;Plantas GEPP&nbsp;&nbsp;&#183;&nbsp;&nbsp;Top 10 Llenadoras</div>' +
+              '</td>' +
+            '</tr>' +
+          '</table>' +
+        '</td>' +
+      '</tr>' +
+    '</table>' +
+
+    // METRICS BAR
+    '<table width="100%" cellpadding="0" cellspacing="0" style="background:#1a1a2e">' +
+      '<tr>' +
+        '<td width="33%" align="center" style="padding:22px 10px;border-right:1px solid #2a2a4a">' +
+          '<div style="font-size:10px;color:#7788aa;letter-spacing:2px;text-transform:uppercase;font-family:Arial">Cajas Perdidas</div>' +
+          '<div style="font-size:34px;font-weight:900;color:#ffffff;line-height:1.2;font-family:Arial">' + fmt(totalPerdidas) + '</div>' +
+          '<table cellpadding="0" cellspacing="0" align="center" style="margin-top:6px"><tr><td width="40" height="3" style="background:#004B93;font-size:0">&nbsp;</td></tr></table>' +
+        '</td>' +
+        '<td width="33%" align="center" style="padding:22px 10px;border-right:1px solid #2a2a4a">' +
+          '<div style="font-size:10px;color:#7788aa;letter-spacing:2px;text-transform:uppercase;font-family:Arial">Horas de Paro</div>' +
+          '<div style="font-size:34px;font-weight:900;color:#ffffff;line-height:1.2;font-family:Arial">' + fmt(totalHoras, 1) + '</div>' +
+          '<table cellpadding="0" cellspacing="0" align="center" style="margin-top:6px"><tr><td width="40" height="3" style="background:#FF0000;font-size:0">&nbsp;</td></tr></table>' +
+        '</td>' +
+        '<td width="33%" align="center" style="padding:22px 10px">' +
+          '<div style="font-size:10px;color:#7788aa;letter-spacing:2px;text-transform:uppercase;font-family:Arial">Mayor % Perdida</div>' +
+          '<div style="font-size:34px;font-weight:900;color:#FF0000;line-height:1.2;font-family:Arial">' + fmtPct(top10Cajas[0] ? top10Cajas[0].pctPerdida : 0) + '</div>' +
+          '<table cellpadding="0" cellspacing="0" align="center" style="margin-top:6px"><tr><td width="40" height="3" style="background:#FF0000;font-size:0">&nbsp;</td></tr></table>' +
+        '</td>' +
+      '</tr>' +
+    '</table>' +
+
+    // ANALYSIS BANNER
+    '<table width="100%" cellpadding="0" cellspacing="0">' +
+      '<tr>' +
+        '<td width="8" style="background:#004B93;font-size:0">&nbsp;</td>' +
+        '<td style="background:#FF0000;padding:10px 16px">' +
+          '<span style="font-size:11px;font-weight:800;letter-spacing:3px;color:#ffffff;font-family:Arial">ANALISIS EJECUTIVO</span>' +
+        '</td>' +
+      '</tr>' +
+    '</table>' +
+
+    // ANALYSIS TEXT
+    '<table width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff">' +
+      '<tr><td style="padding:24px 32px 28px">' +
+        '<table width="100%" cellpadding="0" cellspacing="0">' +
+          '<tr>' +
+            '<td width="4" style="background:#004B93;font-size:0">&nbsp;</td>' +
+            '<td style="padding:4px 16px;font-size:14px;color:#2a2a3a;line-height:1.9;font-family:Arial">' +
+              'Durante la semana <b style="color:#004B93">' + weekLabel + '</b> se registraron ' +
+              '<b style="color:#FF0000">' + fmt(totalPerdidas) + ' cajas perdidas</b> en las 10 llenadoras con mayor impacto, ' +
+              'acumulando <b style="color:#FF0000">' + fmt(totalHoras, 1) + ' horas de paro</b>. ' +
+              'La llenadora <b style="color:#004B93">' + (top10Hora[0] ? top10Hora[0].machine : '-') + '</b> encabeza el ranking con ' +
+              '<b>' + fmt(top10Hora[0] ? top10Hora[0].totalHoras : 0, 1) + ' hrs</b>, siendo ' +
+              '<i>"' + (top10Hora[0] ? top10Hora[0].topRazon.split('|||')[0] : '-') + '"</i> la razon principal. ' +
+              'Se recomienda priorizar la atencion mecanica en unidades con perdida superior al 40%, escalar paros prolongados de tipo Equipo a mantenimiento preventivo ' +
+              'y revisar disponibilidad de personal en turnos con mayor incidencia por causas humanas.' +
+            '</td>' +
+          '</tr>' +
+        '</table>' +
+      '</td></tr>' +
+    '</table>' +
+
+    (paretoUrl ?
+    '<table width="100%" cellpadding="0" cellspacing="0">' +
+      '<tr>' +
+        '<td width="8" style="background:#FF0000;font-size:0">&nbsp;</td>' +
+        '<td style="background:#004B93;padding:10px 16px">' +
+          '<span style="font-size:11px;font-weight:800;letter-spacing:3px;color:#ffffff;font-family:Arial">ANALISIS PARETO &nbsp;&#183;&nbsp; RAZONES DE PARO</span>' +
+        '</td>' +
+      '</tr>' +
+    '</table>' +
+    '<table width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff">' +
+      '<tr><td style="padding:24px 32px">' +
+        '<img src="' + paretoUrl + '" width="756" style="display:block;width:100%;border:1px solid #dde6f5">' +
+      '</td></tr>' +
+    '</table>'
+    : '') +
+
+    // PLANT SUMMARY BANNER
+    '<table width="100%" cellpadding="0" cellspacing="0">' +
+      '<tr>' +
+        '<td width="8" style="background:#ffaa00;font-size:0">&nbsp;</td>' +
+        '<td style="background:#1a1a2e;padding:10px 16px">' +
+          '<span style="font-size:11px;font-weight:800;letter-spacing:3px;color:#ffffff;font-family:Arial">RESUMEN POR PLANTA</span>' +
+        '</td>' +
+      '</tr>' +
+    '</table>' +
+    '<table width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff">' +
+      '<tr style="background:#f0f4f9">' +
+        '<th align="left" style="padding:9px 16px;font-size:10px;color:#666;letter-spacing:1px;font-weight:700;text-transform:uppercase;font-family:Arial;border-bottom:2px solid #dde6f5">Planta</th>' +
+        '<th align="center" style="padding:9px 16px;font-size:10px;color:#666;letter-spacing:1px;font-weight:700;text-transform:uppercase;font-family:Arial;border-bottom:2px solid #dde6f5">Llenadoras en Top 10</th>' +
+        '<th align="right" style="padding:9px 16px;font-size:10px;color:#666;letter-spacing:1px;font-weight:700;text-transform:uppercase;font-family:Arial;border-bottom:2px solid #dde6f5">Cajas Perdidas</th>' +
+        '<th align="right" style="padding:9px 16px;font-size:10px;color:#666;letter-spacing:1px;font-weight:700;text-transform:uppercase;font-family:Arial;border-bottom:2px solid #dde6f5">Horas de Paro</th>' +
+      '</tr>' +
+      (function() {
+        var rows = '';
+        var pr = window.plantRows || [];
+        for (var i = 0; i < pr.length; i++) {
+          var bg = i % 2 === 0 ? '#ffffff' : '#f8fafd';
+          var countBg = pr[i].count >= 3 ? '#FF0000' : pr[i].count === 2 ? '#e67e00' : '#004B93';
+          rows +=
+            '<tr style="background:' + bg + '">' +
+              '<td style="padding:10px 16px;border-bottom:1px solid #eef2f8;font-size:13px;font-weight:700;color:#1a1a2e;font-family:Arial">' + pr[i].planta + '</td>' +
+              '<td align="center" style="padding:10px 16px;border-bottom:1px solid #eef2f8">' +
+                '<table cellpadding="0" cellspacing="0" align="center"><tr>' +
+                  '<td style="background:' + countBg + ';color:#fff;padding:4px 14px;font-size:12px;font-weight:800;font-family:Arial">' + pr[i].count + ' llenadora' + (pr[i].count !== 1 ? 's' : '') + '</td>' +
+                '</tr></table>' +
+              '</td>' +
+              '<td align="right" style="padding:10px 16px;border-bottom:1px solid #eef2f8;font-size:13px;font-weight:700;color:#1a1a2e;font-family:Arial">' + fmt(pr[i].perdidas) + '</td>' +
+              '<td align="right" style="padding:10px 16px;border-bottom:1px solid #eef2f8;font-size:13px;font-weight:700;color:#FF0000;font-family:Arial">' + fmt(pr[i].horas, 1) + ' hrs</td>' +
+            '</tr>';
+        }
+        return rows;
+      })() +
+    '</table>' +
+
+    // TABLE HEADER BANNER
+    '<table width="100%" cellpadding="0" cellspacing="0">' +
+      '<tr>' +
+        '<td width="8" style="background:#FF0000;font-size:0">&nbsp;</td>' +
+        '<td style="background:#004B93;padding:10px 16px">' +
+          '<span style="font-size:11px;font-weight:800;letter-spacing:3px;color:#ffffff;font-family:Arial">TOP 10 LLENADORAS &nbsp;&#183;&nbsp; MAYOR IMPACTO</span>' +
+        '</td>' +
+      '</tr>' +
+    '</table>' +
+
+    // TABLE
+    '<table width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff">' +
+      '<tr style="background:#003a75">' +
+        '<th width="36" style="padding:11px 8px;font-size:10px;color:#99bbdd;letter-spacing:1px;font-weight:600;text-transform:uppercase;font-family:Arial">#</th>' +
+        '<th align="left" style="padding:11px 12px;font-size:10px;color:#99bbdd;letter-spacing:1px;font-weight:600;text-transform:uppercase;font-family:Arial">Planta</th>' +
+        '<th align="left" style="padding:11px 12px;font-size:10px;color:#99bbdd;letter-spacing:1px;font-weight:600;text-transform:uppercase;font-family:Arial">Llenadora</th>' +
+        '<th align="right" style="padding:11px 12px;font-size:10px;color:#99bbdd;letter-spacing:1px;font-weight:600;text-transform:uppercase;font-family:Arial">Cajas Perdidas</th>' +
+        '<th align="center" style="padding:11px 12px;font-size:10px;color:#99bbdd;letter-spacing:1px;font-weight:600;text-transform:uppercase;font-family:Arial">% Perdida</th>' +
+        '<th align="right" style="padding:11px 12px;font-size:10px;color:#99bbdd;letter-spacing:1px;font-weight:600;text-transform:uppercase;font-family:Arial">Hrs Paro</th>' +
+        '<th align="left" style="padding:11px 12px;font-size:10px;color:#99bbdd;letter-spacing:1px;font-weight:600;text-transform:uppercase;font-family:Arial">Razones</th>' +
+      '</tr>' +
+      rows +
+    '</table>' +
+
+    // PARETO
+    // SEMAPHORE LEGEND
+    '<table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafd"><tr><td style="padding:8px 32px">' +
+      '<table cellpadding="0" cellspacing="0"><tr>' +
+        '<td style="padding-right:16px"><table cellpadding="0" cellspacing="0"><tr>' +
+          '<td width="8" height="8" style="background:#FF0000;font-size:0">&nbsp;</td>' +
+          '<td style="padding-left:6px;font-size:11px;color:#555;font-family:Arial">Crítico &gt;40%</td>' +
+        '</tr></table></td>' +
+        '<td style="padding-right:16px"><table cellpadding="0" cellspacing="0"><tr>' +
+          '<td width="8" height="8" style="background:#ffaa00;font-size:0">&nbsp;</td>' +
+          '<td style="padding-left:6px;font-size:11px;color:#555;font-family:Arial">Alerta 20-40%</td>' +
+        '</tr></table></td>' +
+        '<td><table cellpadding="0" cellspacing="0"><tr>' +
+          '<td width="8" height="8" style="background:#00a651;font-size:0">&nbsp;</td>' +
+          '<td style="padding-left:6px;font-size:11px;color:#555;font-family:Arial">Normal &lt;20%</td>' +
+        '</tr></table></td>' +
+      '</tr></table>' +
+    '</td></tr></table>' +
+
+    // FOOTER
+    '<table width="100%" cellpadding="0" cellspacing="0">' +
+      '<tr>' +
+        '<td width="8" style="background:#FF0000;font-size:0">&nbsp;</td>' +
+        '<td style="background:#004B93;padding:18px 36px">' +
+          '<table width="100%" cellpadding="0" cellspacing="0"><tr>' +
+            '<td>' +
+              '<div style="color:#ffffff;font-size:12px;font-weight:800;letter-spacing:3px;font-family:Arial">CICLOPE TE INFORMA</div>' +
+              '<div style="color:#99bbdd;font-size:10px;letter-spacing:1px;margin-top:4px;font-family:Arial">Sistema Automatizado de Analisis de Produccion &nbsp;&#183;&nbsp; GEPP</div>' +
+            '</td>' +
+            '<td align="right">' +
+              '<div style="color:#99bbdd;font-size:10px;font-family:Arial;line-height:1.8">' +
+                '<span style="color:#ffffff;font-weight:700">Generado:</span> ' + (function(){ var d = new Date(); return d.toLocaleDateString('es-MX',{weekday:'long',year:'numeric',month:'long',day:'numeric'}) + ' · ' + d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}); })() + '</div>' +
+              '<div style="color:#99bbdd;font-size:10px;font-family:Arial">' +
+                '<span style="color:#ffffff;font-weight:700">Registros procesados:</span> ' + (csvHorimetro ? csvHorimetro.length.toLocaleString('es-MX') : '0') + '</div>' +
+            '</td>' +
+          '</tr></table>' +
+        '</td>' +
+      '</tr>' +
+    '</table>' +
+
+    '</td></tr></table>'
+  );
+}
+
+
+async function sendEmail() {
+  var email = document.getElementById('directorEmail').value;
+  if (!email) { alert('Ingresa el correo del director primero.'); return; }
+  if (!emailHTML) { alert('Primero analiza los datos.'); return; }
+  var btn = document.getElementById('btnSend');
+  btn.disabled = true;
+  btn.textContent = 'Enviando...';
+  try {
+    await emailjs.send('service_ls2z2oz', 'template_qg4cddv', {
+      to_email: email,
+      subject: emailSubjectStr,
+      html_content: emailHTML
+    });
+    btn.textContent = '¡Correo Enviado!';
+    btn.style.background = '#00c87a';
+    setTimeout(function() {
+      btn.textContent = 'Enviar Correo al Director';
+      btn.style.background = '';
+      btn.disabled = false;
+    }, 4000);
+  } catch(err) {
+    console.error(err);
+    btn.textContent = 'Error al enviar';
+    btn.style.background = '#ff2d55';
+    btn.disabled = false;
+    alert('Error: ' + (err.text || JSON.stringify(err)));
+  }
+}
+
+function copyEmail() {
+  navigator.clipboard.writeText(emailHTML).then(function() {
+    var btn = document.getElementById('btnCopy');
+    btn.textContent = '¡Copiado!';
+    setTimeout(function() { btn.textContent = 'Copiar HTML'; }, 2000);
+  });
+}
+
+}); // end DOMContentLoaded
+</script>
+</body>
+</html>
